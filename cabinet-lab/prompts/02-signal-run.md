@@ -442,14 +442,14 @@ function lookAt(e,t){let zx=e[0]-t[0],zy=e[1]-t[1],zz=e[2]-t[2],l=Math.hypot(zx,
   const yx=zy*xz,yy=zz*xx-zx*xz,yz=-zy*xx,m=new Float32Array(16);
   m[0]=xx;m[4]=0;m[8]=xz;m[12]=-(xx*e[0]+xz*e[2]);m[1]=yx;m[5]=yy;m[9]=yz;m[13]=-(yx*e[0]+yy*e[1]+yz*e[2]);m[2]=zx;m[6]=zy;m[10]=zz;m[14]=-(zx*e[0]+zy*e[1]+zz*e[2]);m[15]=1;return m;}
 /* ---- the frame ---- */
-const T0=performance.now(),TFIX=Q.has('t')?+Q.get('t'):null;let last=0,scrT=-1,dynErr=false,dynTris=0;
+const T0=performance.now(),TFIX=Q.has('t')?+Q.get('t'):null;let last=0,scrT=-1,dynErr=false,dynTris=0,dynTop=0;
 const LU=new Float32Array(32*4);
 function frame(now){
   requestAnimationFrame(frame);resize();
   const t=TFIX??(now-T0)/1000,dt=Math.min(.1,t-last);last=t;
   if(CAM.auto)CAM.yaw+=dt*.35;
   /* the moving parts */
-  if(C.animate&&!dynErr){try{const mb=new MB();C.animate(mb,t,LIGHTS);fill(mDyn,mb);dynTris=mDyn.n/3;}catch(e){dynErr=true;fail('CABINET.animate threw: '+(e.stack||e));}}
+  if(C.animate&&!dynErr){try{const mb=new MB();C.animate(mb,t,LIGHTS);fill(mDyn,mb);dynTris=mDyn.n/3;for(let i=1;i<mb.d.length;i+=14)if(mb.d[i]>dynTop)dynTop=mb.d[i];}catch(e){dynErr=true;fail('CABINET.animate threw: '+(e.stack||e));}}
   if(Math.floor(t*8)!==scrT){scrT=Math.floor(t*8);for(const f of SCR)paintScreen(f,t);}
   const cp=Math.cos(CAM.pitch),eye=[CAM.tgt[0]+Math.sin(CAM.yaw)*cp*CAM.dist,Math.max(.05,CAM.tgt[1]+Math.sin(CAM.pitch)*CAM.dist),CAM.tgt[2]+Math.cos(CAM.yaw)*cp*CAM.dist];
   const VP=mmul(persp(CAM.fov*PI/180,VW/VH,.05,80),lookAt(eye,CAM.tgt));
@@ -474,10 +474,10 @@ function frame(now){
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,VW,VH);gl.useProgram(PC.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,FB.s.t);gl.uniform1i(PC.u.uS,0);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,b.length?b[0].t:FB.s.t);gl.uniform1i(PC.u.uB,1);gl.uniform1f(PC.u.uExp,studio?1.0:1.25);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,null);
-  const warn=bad.concat(dynTris>2500?['the moving parts are over 2,500 triangles']:[]);
-  hud.innerHTML='<b>'+(C.name||C.id||'CABINET')+'</b><br><span>'+BW.toFixed(2)+' m wide · '+BD.toFixed(2)+' m deep · '+BH.toFixed(2)+' m tall · '+Math.round(tris).toLocaleString()+' triangles'+(dynTris?' + '+Math.round(dynTris)+' moving':'')+'</span>'
+  const warn=bad.concat(dynTris>2500?['the moving parts are over 2,500 triangles']:[],dynTop>MAXB.h+.01?['a moving part reaches '+dynTop.toFixed(2)+' m, over the '+MAXB.h+' m allowed']:[]);
+  hud.innerHTML='<b>'+(C.name||C.id||'CABINET')+'</b><br><span>'+BW.toFixed(2)+' m wide · '+BD.toFixed(2)+' m deep · '+BH.toFixed(2)+' m tall · '+Math.round(tris).toLocaleString()+' triangles'+(dynTris?' + '+Math.round(dynTris)+' moving':'')+(dynTop>BH+.005?' · moving parts reach '+dynTop.toFixed(2)+' m':'')+'</span>'
     +(warn.length?'<br><span class="bad">⚠ '+warn.join(' · ')+'</span>':'');
-  window.__lab={tris,dynTris,w:BW,d:BD,h:BH,warn,errors:errBox.textContent};
+  window.__lab={tris,dynTris,w:BW,d:BD,h:BH,dynTop,warn,errors:errBox.textContent};
 }
 requestAnimationFrame(frame);
 })();
