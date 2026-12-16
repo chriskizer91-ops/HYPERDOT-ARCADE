@@ -15,6 +15,8 @@ The modules:
   m7_workshop.js   the Workshop's cabinets, and the Howler
   m8_upgrades.js   the 3D rebuilds' cabinets
   m9_next.js       the Workshop's newest cabinets, for games still being built: the Wraith, the bogged Rock & Mud, the Showroom
+  m10_lab.js       LabCabinet: a Machine made from a cabinet built in the Cabinet Lab (cabinet-lab/ at the repo's root).
+                   The cabinets themselves are read from cabinet-lab/builds/ (LABS, below), so there is one copy of each
   m4_backroom.js   the floor plan: what stands where, and the words on the panels
 
 The games, their attract loops and the gallery's pictures sit next to index.html, in games/, attract/ and art/."""
@@ -24,12 +26,21 @@ V2=os.path.join(os.path.dirname(OUT),'v2','src','arcade')
 SHARED={'m2_cabinets.js','m3_tables.js','m6_doors.js'}
 rd=lambda n:open(os.path.join(V2 if n in SHARED else D,'src',n),encoding='utf-8').read()
 s=open(os.path.join(V2,'shell.html'),encoding='utf-8').read()
+# cabinets from the Cabinet Lab: (the id the floor plan uses, the build's file). Each one's section is lifted out from between
+# its two markers and wrapped in a function of its own, so the names of its helpers can't meet the arcade's.
+LABS=[('signalrun','02-signal-run.html')]
+def lab(cid,fn):
+    t=open(os.path.join(os.path.dirname(OUT),'cabinet-lab','builds',fn),encoding='utf-8').read()
+    a,b='/*@@CABINET@@*/','/*@@END CABINET@@*/'
+    assert t.count(a)==1 and t.count(b)==1,fn
+    return "LAB['%s']=(()=>{const PI=Math.PI;\n%s\nreturn CABINET;})();"%(cid,t.split(a)[1].split(b)[0].strip())
+labs='const LAB={};\n'+'\n'.join(lab(*x) for x in LABS)
 def put(old,new):
     global s
     assert s.count(old)==1,('expected once',old[:70],s.count(old))
     s=s.replace(old,new)
 put('/*@@ROOM@@*/',rd('m0_backroom.js'))
-put('/*@@MACHINES@@*/','\n'.join(rd(n) for n in ['m1_host.js','m2_cabinets.js','m3_tables.js','m6_doors.js','m6_parts.js','m7_workshop.js','m8_upgrades.js','m9_next.js','m4_backroom.js']))
+put('/*@@MACHINES@@*/','\n'.join(rd(n) for n in ['m1_host.js','m2_cabinets.js','m3_tables.js','m6_doors.js','m6_parts.js','m7_workshop.js','m8_upgrades.js','m9_next.js','m10_lab.js'])+'\n'+labs+'\n'+rd('m4_backroom.js'))
 put("/*@@INTRO@@*/'original'","'original'")
 put("/*@@ROOT@@*/'../'","''")
 put("/*@@DEMO@@*/false",'false')
