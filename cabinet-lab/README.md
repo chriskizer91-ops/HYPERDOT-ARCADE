@@ -13,7 +13,7 @@ The arcade's cabinets aren't model files. Each one is JavaScript that calls the 
 | `src/base.md` | The part every prompt shares. |
 | `src/briefs/` | One brief per cabinet: the game, its look, the cabinet in mind, the screen and the size limits. |
 | `build.py` | Joins the three into `prompts/`. Run `python3 cabinet-lab/build.py` after changing a brief, the base or the harness. |
-| `builds/` | Cabinets that came back, each a copy of the harness with its cabinet section filled in. |
+| `builds/` | Cabinets that came back, each a copy of the harness with its cabinet section filled in. `builds/shots/` has pictures of them. |
 
 ## The prompts
 
@@ -39,4 +39,10 @@ Drag turns the view, the wheel or a pinch zooms, and right-drag or two fingers m
 
 ## Putting one on the floor
 
-A build's cabinet section is the part between `/*@@CABINET@@*/` and `/*@@END CABINET@@*/`. Its `build(mb)` and `animate(mb,t,L)` use only builder calls the arcade already has, plus four small helpers from the harness (`zCyl`, `xCyl`, `roundSlab`, `lathe`; the back room already has `zCyl` and `roundSlab`). Turning it into a machine means wrapping it the way the back room's cabinets are wrapped (`Machine(o)`, `a.addScreen(...)` from `screens[0]`, `lightAt(...)` for each light, `texQuad` and `marqueeTex` for each sign), then giving it a line in a floor plan. That wrapper isn't written yet.
+A build's cabinet section is the part between `/*@@CABINET@@*/` and `/*@@END CABINET@@*/`. Its `build(mb)` and `animate(mb,t,L)` use only builder calls the arcade already has, plus four small helpers from the harness (`zCyl`, `xCyl`, `roundSlab`, `lathe`; the back room already has `zCyl` and `roundSlab`). `LabCabinet` in `backroom/src/arcade/src/m10_lab.js` turns one into a machine in the back room: its screens, its signs, its lights, its moving parts and the floor it covers. To add a build:
+
+1. Add its id and file name to `LABS` in `backroom/src/arcade/build.py`. The build lifts the section out of the file here, so there is one copy.
+2. Give it a line in the floor plan, `backroom/src/arcade/src/m4_backroom.js`: `LabCabinet({name, sub, x, z, ry, res:[384,216], cab:LAB.<id>, game:...})`. `game` is `G_('<id>','<TITLE>',{bridge:false,deluxe:true})` with the game's file in `backroom/games/`, or `soon(...)` for a card until the game is in.
+3. Run `python3 backroom/src/arcade/build.py`.
+
+**Signal Run** went in this way. It stands in the back room's Lab room and plays the game.

@@ -59,6 +59,12 @@ Showroom({name:'Salt & Sand Showroom',sub:'The SUVs up close · being built',x:7
     'The Showroom puts Redline County’s SUVs on a turntable, in a black room or a white one, so you can look closely at each before you drive it.',
     'It’s being built now. When it’s finished, this cabinet will play it.'])});
 Workbench({x:B.x0+.42,z:-18.4,ry:RX});
+
+/* THE ROOM THAT WAS EMPTY, through the doorway in the left wall: the first cabinet from the Cabinet Lab (cabinet-lab/ at the
+   repo's root), where cabinets are built by another model in the arcade's own mesh builder. It stands clear of the truss,
+   turned to face you as you come in. Signal Run: a split geode, a column of canyon rock with door D-7, a dish that turns. */
+LabCabinet({name:'Signal Run',sub:'Canyon Observatory · find the cells, wake the dishes',x:-15.4,z:-9.0,ry:1.24,res:[384,216],cab:LAB.signalrun,
+  game:G_('signalrun','SIGNAL RUN',{bridge:false,deluxe:true})});
 HalfBuilt({x:B.x0+.75,z:-24.9,ry:RX});
 
 /* THE GALLERY: art from the games, made with AI */

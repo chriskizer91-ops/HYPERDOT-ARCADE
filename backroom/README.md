@@ -11,7 +11,7 @@ It runs on V2's engine: the same renderer, the same walking, the same cabinets. 
 | **The main room** (18 × 22 m) | The 3D rebuilds of the arcade's games, under the BACK ROOM · 3D REBUILDS sign, and the gallery by the door. |
 | **The Workshop** (18 × 12 m), through the doorway in the far wall | The unfinished games. All of them play. |
 | **The X Room**, a closet on the right | Five lit panels about what this place is. |
-| **The empty room** (10 × 10 m), through the doorway in the left wall | Nothing yet. It's lit and dressed like the rest. |
+| **The Lab room** (10 × 10 m), through the doorway in the left wall | The room that was empty. It holds the first cabinet from the Cabinet Lab: **Signal Run**. |
 | **The endless room** | A secret. See below. |
 
 ### The main room
@@ -40,6 +40,12 @@ Three newer cabinets stand round them. **Ironhowl 4** plays on the Wraith. The o
 | **The bogged Rock & Mud**, left of the SUV | Mud Lab (card) | The front half of the Rock & Mud, sunk to its axles in a patch of mud, with its winch line run out to the pull-test post, a field table of soil jars and the game's title board. |
 | **The Showroom**, back right | Salt & Sand Showroom (card) | A black backdrop and a turntable. A model of the stock SUV turns on it under two spots, then the Rock & Mud takes its place. |
 
+### The Lab room
+
+**Signal Run** stands in the far corner, turned to face you as you come in: a split geode packed with glowing crystals, a column of canyon rock with door D-7 round the screen, a radio dish turning on top, an astronaut in mid-flight beside it and a frame of power cells at its foot. It plays the game.
+
+The cabinet wasn't built by hand here. It came from the Cabinet Lab (`../cabinet-lab/`), where another model builds cabinets in the arcade's own mesh builder from a written brief. `LabCabinet` in `src/arcade/src/m10_lab.js` turns one into a machine: its screen, its signs, its lights, the parts that move, and the floor it covers.
+
 ### The endless room
 
 A stretch of the X Room's far wall, in the corner to the left of the panels, looks like wall and isn't. Walk into it and you come out in a hall that never ends: a polished black floor, and an arch of chrome and LED every 6 m, pink and then cyan. The line at the top of the screen shows how far you've walked. From inside, the way back is marked X ROOM.
@@ -48,9 +54,9 @@ How it never ends: the hall is built 144 m long and repeats every 12 m. Once you
 
 ## The games
 
-`games/envoi.html`, `games/moonfaire.html`, `games/mapforgot.html`, `games/roadnotfound.html`, `games/saltsand.html` and `games/airhockey3d.html` are the builds as Christopher shared them, unchanged. The rebuilds aren't copied here: their cabinets open them from the arcade's own folders.
+`games/envoi.html`, `games/moonfaire.html`, `games/mapforgot.html`, `games/roadnotfound.html`, `games/saltsand.html`, `games/airhockey3d.html` and `games/signalrun.html` are the builds as Christopher shared them, unchanged. Signal Run is v15, `game/signal-run.html` in its own repo at commit `0d12138` (24 Nov 2026). The rebuilds aren't copied here: their cabinets open them from the arcade's own folders.
 
-Air Hockey 3D speaks the cabinet contract. The other five don't yet: their cabinets are told so (`bridge:false`) and lift the loading screen as soon as the game's page has loaded, and they don't award tickets. Leaving works as for any game: hold Esc, or the ← Arcade pill.
+Air Hockey 3D speaks the cabinet contract. The other six don't yet: their cabinets are told so (`bridge:false`) and lift the loading screen as soon as the game's page has loaded, and they don't award tickets. Leaving works as for any game: hold Esc, or the ← Arcade pill.
 
 `games/ironhowl4/` is Ironhowl 4, the build of 15 Nov 2026 (the game's commit `e3fe25c`). It is a folder, not one file, so a phone only downloads what it uses: the page and its scripts, `art/`, `models/`, and the kit and foe models in `m4/`. It is about 136 MB, 85 MB of that the full-detail models the mod bay shows on a laptop. It speaks the cabinet contract and awards tickets.
 
@@ -67,6 +73,7 @@ That rewrites `games/ironhowl4/` from the game's repo. Its one change to the gam
 - **Where a machine stands**: `src/arcade/src/m4_backroom.js`, one line per machine, with its `x`, `z` and the way it faces (`ry`).
 - **The walls and doorways**: the top of `src/arcade/src/m0_backroom.js`. `ZB` is the wall between the main room and the Workshop, `WD` the doorway in it, `CL` the X Room, `ER` the empty room, `EN` the endless room.
 - **The words on the panels**: the bottom of `m4_backroom.js`, one `Panel({...})` each. They were drafted from Christopher's own words and are his to rewrite.
+- **A cabinet from the Cabinet Lab**: add its id and file to `LABS` in `src/arcade/build.py`, then give it a `LabCabinet({..., cab:LAB.<id>, game:...})` line in `m4_backroom.js`. The build reads the cabinet from `../cabinet-lab/builds/`, so there is one copy of it.
 - **A picture**: put the image in `art/` and add an `ArtFrame({...})` line in the same file, with its width and height in metres.
 - **A cabinet with more than one game**: a machine's `game` can be `{title, choices:[{title, sub, src}, ...]}`. Sitting down then shows a choice between them.
 - **A themed cabinet** for another game: the builders are in `m7_workshop.js`, `m8_upgrades.js` and `m9_next.js`, one function per cabinet. Copy the nearest one and change it.
